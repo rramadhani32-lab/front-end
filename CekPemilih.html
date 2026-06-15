@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#F5F0EB"/>
+<title>Cek Pemilih</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body {
+  font-family: 'Geist', -apple-system, 'Helvetica Neue', sans-serif;
+  background: #F7F4EF;
+  color: #1A1A1A;
+  line-height: 1.5;
+  overflow-x: hidden;
+  padding-bottom: 100px;
+  min-height: 100dvh;
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  position: sticky; top: 0; z-index: 80;
+  background: #F7F4EF;
+  border-bottom: 1.5px solid #E4DDD4;
+  padding: 0 20px;
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: #1A1A1A;
+  display: grid; place-items: center;
+}
+.brand-icon svg { width: 18px; height: 18px; stroke: #F7F4EF; }
+.brand-name { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #1A1A1A; }
+.brand-sub { font-size: 11px; color: #888; font-weight: 500; }
+.live-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: #fff; border: 1.5px solid #E4DDD4;
+  border-radius: 99px; padding: 5px 11px;
+  font-size: 11px; font-weight: 600; color: #1A1A1A;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; animation: blink 2s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ─── HERO ─── */
+.hero {
+  padding: 28px 20px 20px;
+  background: #F7F4EF;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1A1A1A; color: #F7F4EF;
+  border-radius: 99px; padding: 5px 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+.hero-tag svg { width: 11px; height: 11px; stroke: #F7F4EF; }
+.hero h1 {
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  color: #1A1A1A;
+  margin-bottom: 10px;
+}
+.hero h1 em { font-style: normal; color: #2563EB; }
+.hero p { font-size: 14px; color: #666; font-weight: 400; line-height: 1.6; max-width: 340px; }
+
+/* ─── STATS STRIP ─── */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 0; margin: 20px 20px 0;
+  background: #fff;
+  border-radius: 18px;
+  border: 1.5px solid #E4DDD4;
+  overflow: hidden;
+}
+.stat-item {
+  padding: 16px 12px;
+  text-align: center;
+  border-right: 1.5px solid #E4DDD4;
+}
+.stat-item:last-child { border-right: none; }
+.stat-num { font-size: 22px; font-weight: 800; letter-spacing: -.04em; color: #1A1A1A; }
+.stat-lbl { font-size: 10px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+.stat-item.accent .stat-num { color: #2563EB; }
+
+/* ─── COUNTDOWN ─── */
+.cd-wrap { margin: 16px 20px 0; }
+.cd-card {
+  background: #1A1A1A;
+  border-radius: 22px;
+  padding: 20px;
+  color: #fff;
+  position: relative; overflow: hidden;
+}
+.cd-card::after {
+  content: '';
+  position: absolute; right: -40px; top: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: rgba(37,99,235,.25);
+  pointer-events: none;
+}
+.cd-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; position: relative; z-index: 1; }
+.cd-label { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+.cd-event-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.cd-date-badge {
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px; padding: 6px 10px;
+  font-size: 11px; font-weight: 600; color: #ccc; white-space: nowrap;
+}
+.cd-units { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; position: relative; z-index: 1; margin-bottom: 16px; }
+.cd-box {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px; padding: 14px 4px 10px; text-align: center;
+}
+.cd-box.flip { animation: flip .2s ease; }
+@keyframes flip { 0%{transform:scaleY(.88);opacity:.6} 100%{transform:scaleY(1);opacity:1} }
+.cd-num { font-family:'Geist Mono',monospace; font-size: clamp(20px,5vw,28px); font-weight: 600; color: #fff; }
+.cd-unit-lbl { font-size: 9px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: .1em; margin-top: 4px; }
+.cd-progress { position: relative; z-index: 1; }
+.cd-prog-track { height: 5px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+.cd-prog-fill { height: 100%; background: #2563EB; border-radius: 99px; transition: width 1s ease; }
+.cd-prog-info { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+.cd-prog-pct { color: #888; font-weight: 600; }
+.cd-chip { border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+.cd-chip.upcoming { background: rgba(37,99,235,.25); color: #93c5fd; }
+.cd-chip.near { background: rgba(250,204,21,.2); color: #fde047; }
+.cd-chip.today { background: rgba(34,197,94,.2); color: #86efac; }
+.cd-chip.done { background: rgba(255,255,255,.08); color: #666; }
+
+/* ─── SEARCH BOTTOM ─── */
+.search-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: #F7F4EF;
+  border-top: 1.5px solid #E4DDD4;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.search-inner {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff;
+  border: 1.5px solid #E4DDD4;
+  border-radius: 16px;
+  padding: 10px 10px 10px 16px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-inner:focus-within {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+.search-inner svg { color: #aaa; flex-shrink: 0; }
+.search-input {
+  flex: 1; background: transparent; color: #1A1A1A;
+  font-size: 15px; font-weight: 500; min-width: 0;
+  border: none; outline: none;
+}
+.search-input::placeholder { color: #bbb; font-weight: 400; }
+.search-clear {
+  width: 26px; height: 26px; border-radius: 50%; background: #F0EDE8;
+  border: none; cursor: pointer; font-size: 12px; color: #999;
+  display: none; align-items: center; justify-content: center; flex-shrink: 0;
+  font-family: inherit;
+}
+.search-go {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #1A1A1A; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: background .15s, transform .12s;
+}
+.search-go:active { transform: scale(.91); }
+.search-go svg { stroke: #fff; width: 16px; height: 16px; }
+.search-hint { text-align: center; font-size: 11px; color: #bbb; font-weight: 500; margin-top: 8px; }
+
+/* ─── SECTION HEADER ─── */
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 20px 10px;
+}
+.section-head-title { font-size: 13px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: .07em; }
+.section-head-count { font-size: 13px; font-weight: 700; color: #2563EB; }
+
+/* ─── FILTER TABS ─── */
+.filter-row {
+  display: flex; gap: 7px; padding: 0 20px 12px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-tab {
+  border: 1.5px solid #E4DDD4; background: #fff;
+  border-radius: 99px; padding: 7px 15px;
+  font-size: 12px; font-weight: 600; color: #666;
+  cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.filter-tab.active { background: #1A1A1A; border-color: #1A1A1A; color: #fff; }
+.filter-tab:active { transform: scale(.95); }
+
+/* ─── SORT ─── */
+.sort-row { display: flex; align-items: center; gap: 8px; padding: 0 20px 14px; }
+.sort-lbl { font-size: 12px; font-weight: 600; color: #999; }
+.sort-sel {
+  background: #fff; border: 1.5px solid #E4DDD4; border-radius: 10px;
+  color: #1A1A1A; font-size: 12px; font-weight: 600; padding: 6px 10px;
+  cursor: pointer; font-family: inherit;
+}
+
+/* ─── CARDS ─── */
+#resultsList { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+
+.rcard {
+  background: #fff;
+  border: 1.5px solid #E4DDD4;
+  border-radius: 22px;
+  overflow: hidden;
+  transition: transform .15s, box-shadow .15s;
+  animation: slideUp .22s ease both;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+.rcard:active { transform: scale(.99); }
+
+.rcard-top { padding: 18px 18px 14px; }
+.rcard-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: #1A1A1A; color: #fff;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; flex-shrink: 0;
+  letter-spacing: -.02em;
+}
+.avatar.P { background: #E11D48; }
+.avatar.L { background: #2563EB; }
+.rcard-identity { flex: 1; min-width: 0; }
+.rcard-name { font-size: 16px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1A1A1A; }
+.rcard-nik { font-family: 'Geist Mono', monospace; font-size: 11px; color: #999; margin-top: 2px; font-weight: 400; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 99px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.status-pill.dpt { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.status-pill.dpk { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.status-pill.ok { background: #F0FDF4; color: #16A34A; border: 1px solid #BBF7D0; }
+
+.info-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+.info-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #F7F4EF; border: 1px solid #E4DDD4;
+  border-radius: 9px; padding: 5px 9px;
+  font-size: 12px; font-weight: 500; color: #555;
+}
+.info-chip svg { width: 11px; height: 11px; stroke: #999; flex-shrink: 0; }
+
+.tps-card {
+  background: #EFF6FF; border: 1px solid #BFDBFE;
+  border-radius: 16px; padding: 13px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.tps-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: #2563EB; display: grid; place-items: center; flex-shrink: 0;
+}
+.tps-icon svg { width: 16px; height: 16px; stroke: #fff; }
+.tps-meta { flex: 1; min-width: 0; }
+.tps-eyebrow { font-size: 9.5px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 2px; }
+.tps-name { font-size: 14px; font-weight: 800; letter-spacing: -.02em; color: #1A1A1A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tps-addr { font-size: 11.5px; color: #5882B5; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-btn {
+  display: flex; align-items: center; gap: 5px;
+  background: #2563EB; color: #fff;
+  border-radius: 10px; padding: 7px 10px;
+  font-size: 11px; font-weight: 700; text-decoration: none;
+  white-space: nowrap; flex-shrink: 0;
+}
+.map-btn svg { width: 11px; height: 11px; stroke: #fff; }
+
+/* Expand */
+.rcard-expand { border-top: 1px solid #F0EDE8; margin-top: 14px; padding-top: 12px; }
+.expand-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: transparent; border: none; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: #2563EB; font-family: inherit;
+  padding: 0;
+}
+.expand-arrow { transition: transform .18s; color: #bbb; }
+.expand-btn.open .expand-arrow { transform: rotate(180deg); }
+.extra-content { display: none; margin-top: 14px; }
+.extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.extra-field .fl { font-size: 10px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
+.extra-field .fv { font-size: 13px; font-weight: 600; color: #1A1A1A; }
+.privacy-note {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: #F7F4EF; border-radius: 10px; padding: 10px 12px;
+  font-size: 12px; color: #888; line-height: 1.5;
+}
+.privacy-note svg { flex-shrink: 0; margin-top: 1px; stroke: #bbb; width: 13px; height: 13px; }
+
+/* ─── PRIVACY BANNER ─── */
+.privacy-banner {
+  margin: 16px 20px 0;
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #fff; border: 1.5px solid #E4DDD4;
+  border-radius: 16px; padding: 14px;
+  font-size: 13px; color: #666; line-height: 1.55;
+}
+.privacy-banner svg { width: 16px; height: 16px; stroke: #2563EB; flex-shrink: 0; margin-top: 2px; }
+.privacy-banner strong { color: #1A1A1A; }
+
+/* ─── STATES ─── */
+#stateArea { padding: 0 20px; }
+.skeleton-card {
+  background: #fff; border: 1.5px solid #E4DDD4;
+  border-radius: 22px; padding: 20px;
+}
+.sk { border-radius: 8px; background: linear-gradient(90deg,#F0EDE8 25%,#F7F4EF 50%,#F0EDE8 75%); background-size:300% 100%; animation: shimmer 1.4s infinite linear; }
+@keyframes shimmer { 0%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.sk-h { height: 14px; margin-bottom: 8px; }
+.sk-h.thin { height: 10px; }
+.sk-w-80 { width: 80%; } .sk-w-60 { width: 60%; } .sk-w-40 { width: 40%; }
+.state-box {
+  background: #fff; border: 1.5px solid #E4DDD4;
+  border-radius: 22px; padding: 40px 20px;
+  text-align: center;
+}
+.state-icon { font-size: 40px; display: block; margin-bottom: 14px; }
+.state-title { font-size: 18px; font-weight: 800; letter-spacing: -.03em; color: #1A1A1A; margin-bottom: 7px; }
+.state-sub { font-size: 14px; color: #888; line-height: 1.6; }
+
+/* ─── LOAD MORE ─── */
+#loadMoreWrap { display:none; padding: 12px 20px 0; }
+.load-more {
+  width: 100%; height: 48px; background: #fff;
+  border: 1.5px solid #E4DDD4; border-radius: 14px;
+  font-size: 13px; font-weight: 600; color: #555;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; font-family: inherit; transition: background .15s;
+}
+.load-more:active { background: #F7F4EF; }
+.load-more svg { stroke: #999; width: 14px; height: 14px; }
+
+/* ─── TOAST ─── */
+.toast-wrap { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(6px); z-index: 999; pointer-events: none; }
+.toast {
+  background: #1A1A1A; color: #fff;
+  border-radius: 99px; padding: 10px 18px;
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  opacity: 0; transform: translateY(6px) scale(.95);
+  transition: all .18s cubic-bezier(.4,0,.2,1);
+}
+.toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+/* ─── FOOTER ─── */
+footer {
+  text-align: center; padding: 24px 20px 8px;
+  font-size: 11.5px; color: #bbb; font-weight: 500;
+  border-top: 1px solid #E4DDD4; margin-top: 24px;
+}
+
+/* ─── RESULTS HEADER ─── */
+#resultsHeader { display: none; }
+
+/* ─── DESKTOP ─── */
+@media(min-width:640px){
+  .hero { padding: 36px 28px 24px; }
+  .hero h1 { font-size: 48px; }
+  .stats-strip, .cd-wrap, .privacy-banner { margin-left: 28px; margin-right: 28px; }
+  #resultsList { padding: 0 28px; display: grid; grid-template-columns: repeat(2,1fr); }
+  #stateArea, #loadMoreWrap, .section-head, .filter-row, .sort-row { padding-left: 28px; padding-right: 28px; }
+  .search-bar { padding: 14px 28px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media(min-width:1024px){
+  body { padding-bottom: 0; }
+  .search-bar { position: static; background: transparent; border: none; padding: 0; margin: 0 28px 24px; }
+  #resultsList { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name" id="desaName">Pilkades Digital</div>
+      <div class="brand-sub" id="desaLoc">Verifikasi Pemilih</div>
+    </div>
+  </div>
+  <div class="live-pill"><span class="live-dot"></span>Portal Aktif</div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    Layanan Publik
+  </div>
+  <h1>Cek status &amp;<br><em>lokasi TPS</em> Anda</h1>
+  <p>Ketik nama atau NIK di kotak pencarian. Data sensitif disamarkan untuk perlindungan privasi.</p>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item accent">
+    <div class="stat-num" id="statTotal">—</div>
+    <div class="stat-lbl">Pemilih</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" id="statTPS">—</div>
+    <div class="stat-lbl">TPS</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" id="statHariH">—</div>
+    <div class="stat-lbl">Hari Lagi</div>
+  </div>
+</div>
+
+<div class="cd-wrap">
+  <div class="cd-card">
+    <div class="cd-top">
+      <div>
+        <div class="cd-label">Hari Pemungutan</div>
+        <div class="cd-event-name" id="cdTitle">Pilkades Digital</div>
+      </div>
+      <div class="cd-date-badge" id="cdDateLabel">—</div>
+    </div>
+    <div class="cd-units">
+      <div>
+        <div class="cd-box" id="cdBoxD"><div class="cd-num" id="cdDays">00</div></div>
+        <div class="cd-unit-lbl">Hari</div>
+      </div>
+      <div>
+        <div class="cd-box" id="cdBoxH"><div class="cd-num" id="cdHours">00</div></div>
+        <div class="cd-unit-lbl">Jam</div>
+      </div>
+      <div>
+        <div class="cd-box" id="cdBoxM"><div class="cd-num" id="cdMins">00</div></div>
+        <div class="cd-unit-lbl">Menit</div>
+      </div>
+      <div>
+        <div class="cd-box" id="cdBoxS"><div class="cd-num" id="cdSecs">00</div></div>
+        <div class="cd-unit-lbl">Detik</div>
+      </div>
+    </div>
+    <div class="cd-progress">
+      <div class="cd-prog-track"><div class="cd-prog-fill" id="cdProgFill" style="width:0%"></div></div>
+      <div class="cd-prog-info">
+        <span class="cd-prog-pct" id="cdProgPct">0%</span>
+        <span class="cd-chip upcoming" id="cdChip">Menghitung…</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="privacy-banner">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <div><strong>Data Anda terlindungi.</strong> NIK, No. KK, tanggal lahir, dan alamat lengkap tidak ditampilkan secara utuh sesuai UU PDP.</div>
+</div>
+
+<!-- Results header: hidden until search -->
+<div id="resultsHeader">
+  <div class="section-head">
+    <span class="section-head-title" id="resultsLabel">Hasil Pencarian</span>
+    <span class="section-head-count" id="resultsBadge"></span>
+  </div>
+  <div class="filter-row" id="filterRow">
+    <button class="filter-tab active" data-filter="all">Semua</button>
+    <button class="filter-tab" data-filter="dpt">DPT</button>
+    <button class="filter-tab" data-filter="dpk">DPK / Tambahan</button>
+  </div>
+  <div class="sort-row">
+    <span class="sort-lbl">Urutkan:</span>
+    <select class="sort-sel" id="sortSelect">
+      <option value="nama">Nama A–Z</option>
+      <option value="tps">Per TPS</option>
+      <option value="nomor">Nomor Urut</option>
+    </select>
+  </div>
+</div>
+
+<div id="resultsList"></div>
+<section id="stateArea"></section>
+<div id="loadMoreWrap"><button class="load-more" id="loadMoreBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Tampilkan lebih banyak</button></div>
+
+<footer>Data resmi <strong style="color:#1A1A1A">Pilkades Digital</strong> · &copy; <span id="footYear"></span> · Portal verifikasi hak pilih</footer>
+
+<!-- Sticky bottom search -->
+<div class="search-bar">
+  <div class="search-inner" id="searchPill">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="Nama atau 6 digit NIK…" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="100" enterkeyhint="search"/>
+    <button class="search-clear" id="clearBtn">✕</button>
+    <button class="search-go" id="searchBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+  </div>
+  <div class="search-hint">Min. 3 huruf nama atau 6 digit NIK</div>
+</div>
+
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<script>
+/* ── CONFIG ── */
+var CONFIG = {
+  // Masukkan URL Deploy /exec milikmu di sini
+  GAS_URL:'https://script.google.com/macros/s/AKfycbyvgevIvlE1EUPI19_eWsVGfAjuIRY1-JQoPdq8BuZmcYGI_xcn_AbT8CxQvtYhFnQu/exec', 
+  DESA_NAMA:'PILKADES DIGITAL',
+  DESA_LOC:'',
+  // Fallback default (Nanti akan otomatis ditimpa oleh data dari server)
+  VOTING_DATE:'2026-09-20T08:00:00+07:00', 
+  PAGE_SIZE:20,
+  DEMO_MODE:false
+};
+
+var SERVER_PROFILE = null; // Dikosongkan agar tidak error di Vercel
+
+
+/* ── UTILS ── */
+function $(id){return document.getElementById(id);}
+function setText(id,v){var e=$(id);if(e)e.textContent=v||'—';}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function highlight(text,q){
+  if(!q||!text)return esc(text||'');
+  var eq=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return esc(String(text)).replace(new RegExp('('+eq+')','gi'),'<mark style="background:#DBEAFE;color:#1D4ED8;border-radius:3px;padding:0 2px">$1</mark>');
+}
+function maskNIK(n){var s=String(n||'');return s.length<6?'••••••••':s.slice(0,4)+'••••••••••'+s.slice(-2);}
+function maskKK(n){var s=String(n||'');return s.length<6?'••••••••':s.slice(0,3)+'•••••••••'+s.slice(-2);}
+function maskDOB(r){var s=String(r||'').trim();if(!s)return'';var m=s.match(/(\d{4})\s*$/)||s.match(/(\d{4})/);return m?'Tahun '+m[1]:'Disembunyikan';}
+function sanitizeCoord(v){var s=String(v||'').trim();if(!/^-?\d{1,3}(\.\d+)?$/.test(s))return'';var n=Number(s);return isFinite(n)?String(n):'';}
+function safeDomId(v){return String(v||'').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,60)||'r'+Math.random().toString(36).slice(2);}
+function initials(n){return String(n||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('')||'?';}
+function validQ(q){var s=String(q||'').trim();return s.replace(/\D/g,'').length>=6||s.replace(/\s+/g,'').length>=3;}
+function qMsg(q){var s=String(q||'').trim();return s.replace(/\D/g,'').length&&s.replace(/\D/g,'').length<6?'Masukkan min. 6 digit NIK':'Masukkan min. 3 karakter nama';}
+function pad2(n){return String(n).padStart(2,'0');}
+
+function showToast(msg,dur){
+  var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(showToast._t);showToast._t=setTimeout(function(){t.classList.remove('show');},dur||2400);
+}
+
+function sanitizeRow(p){
+  p=p||{};var o={};
+  o.id_pemilih=String(p.id_pemilih||'');
+  o.nama=String(p.nama||'');
+  o.jenis_kelamin=String(p.jenis_kelamin||'').toUpperCase();
+  o.nik_masked=String(p.nik_masked||maskNIK(p.nik||''));
+  o.no_kk_masked=String(p.no_kk_masked||maskKK(p.no_kk||''));
+  o.tahun_lahir=String(p.tahun_lahir||'');
+  o.tanggal_lahir_public=String(p.tanggal_lahir_public||(o.tahun_lahir?'Tahun '+o.tahun_lahir:maskDOB(p.tanggal_lahir)));
+  o.rt=String(p.rt||'');o.rw=String(p.rw||'');o.dusun=String(p.dusun||'');
+  o.tps=String(p.tps||'');o.tps_lokasi=String(p.tps_lokasi||'');o.tps_ketua=String(p.tps_ketua||'');
+  o.latitude=sanitizeCoord(p.latitude);o.longitude=sanitizeCoord(p.longitude);
+  o.status_dpt=String(p.status_dpt||'');o.status_dpk=String(p.status_dpk||'');
+  o.status_dps=String(p.status_dps||'');o.status_coklit=String(p.status_coklit||'');
+  return o;
+}
+function sanitizeRows(r){return Array.isArray(r)?r.map(sanitizeRow):[];}
+
+function filterDemo(rows,q){
+  var ql=String(q||'').toLowerCase();
+  return sanitizeRows(rows).filter(function(p){
+    return String(p.nama||'').toLowerCase().indexOf(ql)!==-1||
+           String(p.nik_masked||'').replace(/\D/g,'').indexOf(ql.replace(/\D/g,''))!==-1;
+  }).slice(0,50);
+}
+
+/* ── DEMO DATA ── */
+var DEMO=(function(){
+  var names=['Budi Santoso','Siti Aminah','Ahmad Fauzi','Dewi Rahayu','Hendra Wijaya','Rina Kusuma','Agus Salim','Nurul Hidayah','Wahyu Prasetyo','Sri Mulyani','Dian Purnama','Eko Saputra','Fitri Handayani','Gunawan Wibowo','Hesti Lestari','Irfan Hakim','Joko Susilo','Kartika Sari','Lukman Hakim','Mira Susanti','Nanda Pratiwi','Oka Mahendra','Putri Ayu Lestari','Rizky Firmansyah','Sari Dewi','Teguh Santoso','Umar Bakri','Vera Octavia','Wawan Setiawan','Yuli Astuti'];
+  var tpsList=['TPS 1','TPS 2','TPS 3','TPS 4','TPS 5','TPS 6','TPS 7','TPS 8','TPS 9','TPS 10','TPS 11','TPS 12','TPS 13','TPS 14'];
+  var tpsInfo={'TPS 1':{l:'Balai RW 01, Dusun I',k:'H. Suryana'},'TPS 2':{l:'SDN 1 Bojongsari, Dusun II',k:'Ibu Sutinah'},'TPS 3':{l:'Masjid Baiturrahman, Dusun III',k:'Pak Darto'},'TPS 4':{l:'Gedung Serbaguna RT 04/02',k:'Ibu Rohaeni'},'TPS 5':{l:'Posyandu Melati, Dusun IV',k:'Pak Suherman'},'TPS 6':{l:'Kantor Desa (Ruang Serbaguna)',k:'Pak Cahyadi'},'TPS 7':{l:'Lapangan RT 03/05, Dusun V',k:'Ibu Wulandari'},'TPS 8':{l:'Mushola Al-Ikhlas, Dusun VI',k:'Pak Ridwan'},'TPS 9':{l:'SD Negeri 2, Dusun VII',k:'Ibu Hamidah'},'TPS 10':{l:'Balai Dusun VIII',k:'Pak Deden'},'TPS 11':{l:'Posyandu Anggrek, Dusun IX',k:'Ibu Yayah'},'TPS 12':{l:'Majelis Taklim RT 02/06',k:'Pak Asep'},'TPS 13':{l:'GOR Mini Desa, Dusun X',k:'Ibu Tati'},'TPS 14':{l:'Kantor RT 01/07, Dusun XI',k:'Pak Ujang'}};
+  var out=[];
+  for(var i=0;i<80;i++){
+    var name=names[i%names.length]+(i>=names.length?' '+(Math.floor(i/names.length)+1):'');
+    var tps=tpsList[i%tpsList.length];
+    var nik='32'+String(Math.floor(Math.random()*9e12+1e12));
+    var kk='32'+String(Math.floor(Math.random()*9e12+1e12));
+    var info=tpsInfo[tps]||{l:'',k:''};
+    out.push({id_pemilih:'PML-'+String(i+1).padStart(4,'0'),nik:nik,no_kk:kk,nama:name,jenis_kelamin:i%3===0?'P':'L',tanggal_lahir:String(Math.floor(Math.random()*28)+1).padStart(2,'0')+'/'+(Math.floor(Math.random()*12)+1)+'/'+(1960+Math.floor(Math.random()*45)),tps:tps,tps_lokasi:info.l,tps_ketua:info.k,rt:String(Math.floor(Math.random()*5)+1).padStart(3,'0'),rw:String(Math.floor(Math.random()*3)+1).padStart(3,'0'),dusun:['I','II','III','IV','V'][i%5],status_dpt:i%5!==0?'ya':'belum',status_dpk:i%7===0?'ya':'',status_dps:'ya',status_coklit:i%4!==0?'sudah':'belum'});
+  }
+  return out;
+})();
+
+/* ── COUNTDOWN ── */
+var _cdTimer=null,_cdTarget=null,_cdStart=null,_pD='',_pH='',_pM='',_pS='';
+function formatDateShort(iso){try{var d=new Date(iso);return isNaN(d)?iso:d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'});}catch(e){return iso;}}
+function flipBox(id){var e=$(id);if(!e)return;e.classList.remove('flip');void e.offsetWidth;e.classList.add('flip');}
+
+function initCountdown(iso){
+  _cdTarget=new Date(iso);if(isNaN(_cdTarget))return;
+  _cdStart=new Date(_cdTarget-180*86400000);
+  setText('cdDateLabel',formatDateShort(iso));
+  var t=$('cdTitle');if(t&&window._desaNama)t.textContent=window._desaNama;
+  if(_cdTimer)clearInterval(_cdTimer);
+  tickCD();_cdTimer=setInterval(tickCD,1000);
+}
+
+function tickCD(){
+  if(!_cdTarget)return;
+  var now=Date.now(),diff=_cdTarget-now;
+  var chip=$('cdChip'),fill=$('cdProgFill'),pct=$('cdProgPct'),statHH=$('statHariH');
+  if(diff<=0){
+    ['cdDays','cdHours','cdMins','cdSecs'].forEach(function(id){setText(id,'00');});
+    if(statHH)statHH.textContent=diff>-86400000?'Hari ini!':'Selesai';
+    if(chip){chip.className='cd-chip '+(diff>-86400000?'today':'done');chip.textContent=diff>-86400000?'🗳 Hari Pemungutan!':'Selesai';}
+    if(fill)fill.style.width='100%';if(pct)pct.textContent='100%';
+    if(_cdTimer&&diff<-86400000){clearInterval(_cdTimer);_cdTimer=null;}return;
+  }
+  var ts=Math.floor(diff/1000);
+  var d=Math.floor(ts/86400),h=Math.floor(ts%86400/3600),m=Math.floor(ts%3600/60),s=ts%60;
+  var ds=pad2(d),hs=pad2(h),ms=pad2(m),ss=pad2(s);
+  if(ds!==_pD){flipBox('cdBoxD');_pD=ds;}if(hs!==_pH){flipBox('cdBoxH');_pH=hs;}
+  if(ms!==_pM){flipBox('cdBoxM');_pM=ms;}if(ss!==_pS){flipBox('cdBoxS');_pS=ss;}
+  setText('cdDays',ds);setText('cdHours',hs);setText('cdMins',ms);setText('cdSecs',ss);
+  if(statHH)statHH.textContent=d>0?'H−'+d:(h>0?'Besok!':'Hari ini!');
+  if(_cdStart){var total=_cdTarget-_cdStart,elapsed=now-_cdStart,p=Math.max(0,Math.min(100,Math.round(elapsed/total*100)));if(fill)fill.style.width=p+'%';if(pct)pct.textContent=p+'%';}
+  if(chip){
+    if(d>=30){chip.className='cd-chip upcoming';chip.textContent=d+' hari lagi';}
+    else if(d>=7){chip.className='cd-chip upcoming';chip.textContent='H−'+d+' siap-siap!';}
+    else if(d>=1){chip.className='cd-chip near';chip.textContent='H−'+d+' segera!';}
+    else{chip.className='cd-chip today';chip.textContent=h+'j '+m+'m lagi';}
+  }
+}
+
+/* ── FETCH API WRAPPER ── */
+function gas(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(resolve, reject){
+    fetch(CONFIG.GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: fn, args: args })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res && res.__api_error) {
+        reject(new Error(res.msg || 'Terjadi kesalahan sistem.'));
+      } else {
+        resolve(res);
+      }
+    })
+    .catch(reject);
+  });
+}
+
+/* ── DATA LAYER ── */
+var _cache={};
+
+function fetchPemilih(q){
+  return new Promise(function(resolve,reject){
+    q=String(q||'').trim();if(!validQ(q)){resolve([]);return;}
+    var ck=q.toLowerCase();if(_cache[ck]){resolve(_cache[ck]);return;}
+    
+    // Memanggil API getPemilihPublic di Google Apps Script
+    gas('getPemilihPublic', {q: q})
+      .then(function(data){
+        var c = sanitizeRows(data).slice(0,50); 
+        _cache[ck] = c; 
+        resolve(c);
+      })
+      .catch(function(e){ 
+        if(CONFIG.DEMO_MODE){ resolve(filterDemo(DEMO,q)); return; }
+        reject(e||new Error('Gagal menarik data pemilih')); 
+      });
+  });
+}
+
+function fetchStats(){
+  return new Promise(function(resolve){
+    // Memanggil API getDashboardData untuk mengambil total pemilih & tanggal pelaksanaan
+    gas('getDashboardData')
+      .then(function(d){ 
+        resolve(d || {}); 
+      })
+      .catch(function(){ 
+        resolve({totalPemilih: 0, totalTPS: 0, votingDate: CONFIG.VOTING_DATE}); 
+      });
+  });
+}
+
+/* ── SEARCH STATE ── */
+var _all=[],_filtered=[],_filter='all',_query='',_shown=0;
+
+function doSearch(q){
+  q=String(q||'').trim();_query=q;
+  if(!validQ(q)){showToast(qMsg(q));return;}
+  showLoading();
+  setTimeout(function(){$('stateArea').scrollIntoView({behavior:'smooth',block:'start'});},80);
+  fetchPemilih(q).then(function(data){
+    _all=sanitizeRows(data);_filter='all';
+    document.querySelectorAll('.filter-tab').forEach(function(b){b.classList.toggle('active',b.dataset.filter==='all');});
+    sortAndRender();
+  }).catch(showErrState);
+}
+
+function sortAndRender(){
+  _filtered=_all.filter(function(p){
+    if(_filter==='dpt')return String(p.status_dpt||'').toLowerCase()==='ya';
+    if(_filter==='dpk')return String(p.status_dpk||'').toLowerCase()==='ya';
+    return true;
+  });
+  var s=$('sortSelect')?$('sortSelect').value:'nama';
+  _filtered.sort(function(a,b){
+    if(s==='tps')return String(a.tps||'').localeCompare(String(b.tps||''),'id');
+    if(s==='nomor')return String(a.id_pemilih||'').localeCompare(String(b.id_pemilih||''));
+    return String(a.nama||'').localeCompare(String(b.nama||''),'id');
+  });
+  _shown=0;$('resultsList').innerHTML='';renderPage();
+}
+
+function renderPage(){
+  var list=$('resultsList'),hdr=$('resultsHeader'),state=$('stateArea');
+  var lmw=$('loadMoreWrap'),lbl=$('resultsLabel'),badge=$('resultsBadge');
+  if(!_filtered.length){
+    hdr.style.display='none';lmw.style.display='none';state.innerHTML=emptyHTML(_query);return;
+  }
+  state.innerHTML='';hdr.style.display='block';
+  var dptN=_all.filter(function(p){return String(p.status_dpt||'').toLowerCase()==='ya';}).length;
+  var dpkN=_all.filter(function(p){return String(p.status_dpk||'').toLowerCase()==='ya';}).length;
+  lbl.textContent=_filtered.length+' hasil ditemukan';
+  var parts=[];if(dptN)parts.push(dptN+' DPT');if(dpkN)parts.push(dpkN+' DPK');badge.textContent=parts.join(' · ');
+  var batch=_filtered.slice(_shown,_shown+CONFIG.PAGE_SIZE),si=_shown;
+  _shown+=batch.length;
+  var frag=document.createDocumentFragment();
+  batch.forEach(function(p,i){frag.appendChild(buildCard(p,si+i,_query));});
+  list.appendChild(frag);
+  if(_filtered.length>_shown){
+    lmw.style.display='block';
+    $('loadMoreBtn').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Tampilkan '+Math.min(CONFIG.PAGE_SIZE,_filtered.length-_shown)+' lagi';
+  }else{lmw.style.display='none';}
+}
+
+/* ── CARD BUILDER ── */
+function buildCard(p,idx,q){
+  var card=document.createElement('div');card.className='rcard';
+  card.style.animationDelay=(idx*35)+'ms';
+  var isDPT=String(p.status_dpt||'').toLowerCase()==='ya';
+  var isDPK=String(p.status_dpk||'').toLowerCase()==='ya';
+  var badgeCls=isDPT?'dpt':(isDPK?'dpk':'ok');
+  var badgeTxt=isDPT?'✓ DPT':(isDPK?'◆ DPK':'✓ Terdaftar');
+  var jk=p.jenis_kelamin==='P'?'Perempuan':'Laki-laki';
+  var wilayah=[(p.rt&&p.rw?'RT '+p.rt+'/RW '+p.rw:p.rt||p.rw||''),(p.dusun?'Dusun '+p.dusun:'')].filter(Boolean).join(', ')||'—';
+  var lat=sanitizeCoord(p.latitude),lng=sanitizeCoord(p.longitude);
+  var hasCoord=lat&&lng;
+  var mapUrl=hasCoord?'https://maps.google.com/?q='+encodeURIComponent(lat+','+lng):'';
+  var xid='x_'+safeDomId(p.id_pemilih||String(idx));
+
+  card.innerHTML=
+    '<div class="rcard-top">'+
+      '<div class="rcard-head">'+
+        '<div class="avatar '+p.jenis_kelamin+'">'+esc(initials(p.nama))+'</div>'+
+        '<div class="rcard-identity">'+
+          '<div class="rcard-name">'+highlight(p.nama,q)+'</div>'+
+          '<div class="rcard-nik">NIK: '+esc(p.nik_masked)+'</div>'+
+        '</div>'+
+        '<span class="status-pill '+badgeCls+'">'+badgeTxt+'</span>'+
+      '</div>'+
+      '<div class="info-row">'+
+        '<span class="info-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'+esc(jk)+'</span>'+
+        '<span class="info-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>'+esc(wilayah)+'</span>'+
+      '</div>'+
+      '<div class="tps-card">'+
+        '<div class="tps-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>'+
+        '<div class="tps-meta">'+
+          '<div class="tps-eyebrow">Lokasi TPS Anda</div>'+
+          '<div class="tps-name">'+esc(p.tps||'Belum ditentukan')+'</div>'+
+          (p.tps_lokasi?'<div class="tps-addr">'+esc(p.tps_lokasi)+'</div>':'')+
+        '</div>'+
+        (hasCoord?'<a class="map-btn" href="'+mapUrl+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Maps</a>':'')+
+      '</div>'+
+      '<div class="rcard-expand">'+
+        '<button class="expand-btn" data-xid="'+xid+'">'+
+          'Detail tambahan'+
+          '<svg class="expand-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'+
+        '</button>'+
+        '<div class="extra-content" id="'+xid+'">'+buildExtra(p)+'</div>'+
+      '</div>'+
+    '</div>';
+
+  card.addEventListener('click',function(e){
+    var btn=e.target.closest('.expand-btn');if(!btn)return;
+    var ex=document.getElementById(btn.dataset.xid);if(!ex)return;
+    var open=ex.style.display!=='block';
+    ex.style.display=open?'block':'none';
+    btn.classList.toggle('open',open);
+  });
+  return card;
+}
+
+function buildExtra(p){
+  var rows=[],birth=p.tanggal_lahir_public||(p.tahun_lahir?'Tahun '+p.tahun_lahir:maskDOB(p.tanggal_lahir));
+  if(birth)rows.push(['Tahun Lahir',birth]);
+  if(p.tps_ketua)rows.push(['Ketua TPS',p.tps_ketua]);
+  rows.push(['Status DPS',String(p.status_dps||'—').toUpperCase()]);
+  rows.push(['Status DPT',String(p.status_dpt||'—').toUpperCase()]);
+  if(String(p.status_dpk||'').toLowerCase()==='ya')rows.push(['Status DPK','Terdaftar (Tambahan)']);
+  rows.push(['Coklit',String(p.status_coklit||'—')]);
+  var html='<div class="extra-grid">';
+  rows.forEach(function(r){html+='<div class="extra-field"><div class="fl">'+esc(r[0])+'</div><div class="fv">'+esc(r[1])+'</div></div>';});
+  html+='</div><div class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>No. KK: '+esc(p.no_kk_masked)+' · Alamat lengkap disembunyikan sesuai UU PDP.</span></div>';
+  return html;
+}
+
+/* ── STATES ── */
+function showLoading(){
+  $('resultsHeader').style.display='none';$('resultsList').innerHTML='';$('loadMoreWrap').style.display='none';
+  $('stateArea').innerHTML='<div style="display:flex;flex-direction:column;gap:12px">'+
+    '<div class="skeleton-card"><div class="sk sk-h sk-w-60" style="margin-bottom:14px"></div><div class="sk sk-h sk-w-80"></div><div class="sk sk-h thin sk-w-40" style="margin-top:6px"></div></div>'.repeat(3)+
+    '</div>';
+}
+function showErrState(){
+  $('resultsHeader').style.display='none';$('resultsList').innerHTML='';$('loadMoreWrap').style.display='none';
+  $('stateArea').innerHTML='<div class="state-box"><span class="state-icon">⚠️</span><div class="state-title">Gagal memuat data</div><div class="state-sub">Periksa koneksi atau pastikan halaman dibuka dari deployment resmi.</div></div>';
+}
+function emptyHTML(q){
+  return '<div class="state-box"><span class="state-icon">🔍</span><div class="state-title">Tidak ditemukan</div><div class="state-sub">Tidak ada pemilih "<strong>'+esc(q)+'</strong>" dalam daftar.<br>Coba periksa ejaan atau gunakan NIK.</div></div>';
+}
+
+/* ── INIT ── */
+(function(){
+  $('footYear').textContent=new Date().getFullYear();
+
+  fetchStats().then(function(d){
+    var total=d.totalPemilih||d.total_pemilih||DEMO.length;
+    setText('statTotal',total.toLocaleString('id-ID'));
+    setText('statTPS',d.totalTPS||d.total_tps||'—');
+    var vd=d.votingDate||d.voting_date||CONFIG.VOTING_DATE;
+    window._desaNama=d.nama_desa||d.nama||CONFIG.DESA_NAMA;
+    var t=$('cdTitle');if(t)t.textContent=window._desaNama;
+    setText('desaName',window._desaNama);
+    var loc=[d.kecamatan,d.kabupaten,d.provinsi].filter(Boolean).join(', ') || CONFIG.DESA_LOC;
+    if(loc)setText('desaLoc',loc);
+    initCountdown(vd);
+  }).catch(function(){
+    setText('statTotal',DEMO.length.toLocaleString('id-ID'));
+    setText('statTPS','—');
+    setText('desaName',CONFIG.DESA_NAMA);
+    setText('desaLoc',CONFIG.DESA_LOC);
+    window._desaNama=CONFIG.DESA_NAMA;
+    initCountdown(CONFIG.VOTING_DATE);
+  });
+
+  $('searchBtn').addEventListener('click',function(){
+    var q=$('searchInput').value.trim();
+    if(!validQ(q)){showToast(qMsg(q));$('searchInput').focus();return;}
+    doSearch(q);
+  });
+  $('searchInput').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var q=this.value.trim();if(!validQ(q)){showToast(qMsg(q));return;}doSearch(q);}
+  });
+  $('searchInput').addEventListener('input',function(){
+    var hasVal=!!this.value;
+    $('clearBtn').style.display=hasVal?'flex':'none';
+    if(!this.value.trim()){$('resultsHeader').style.display='none';$('resultsList').innerHTML='';$('stateArea').innerHTML='';$('loadMoreWrap').style.display='none';}
+  });
+  $('clearBtn').addEventListener('click',function(){
+    $('searchInput').value='';this.style.display='none';
+    $('resultsHeader').style.display='none';$('resultsList').innerHTML='';$('stateArea').innerHTML='';$('loadMoreWrap').style.display='none';
+    $('searchInput').focus();
+  });
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.filter-tab');if(!btn||!btn.dataset.filter)return;
+    document.querySelectorAll('.filter-tab').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');_filter=btn.dataset.filter;$('resultsList').innerHTML='';_shown=0;sortAndRender();
+  });
+  $('sortSelect').addEventListener('change',function(){$('resultsList').innerHTML='';_shown=0;sortAndRender();});
+  $('loadMoreBtn').addEventListener('click',renderPage);
+})();
+</script>
+</body>
+</html>
